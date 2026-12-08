@@ -1,68 +1,90 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Data.SqlClient;
 using LaLigaApp.Models;
+using LaLigaSystem.Common;
 
 namespace LaLigaApp.DAL
 {
     public class Match_Repo
     {
-        private readonly string filePath = "matches.txt";
+        private readonly string DbConnection = Constants.DbConnection;
 
-        public void DeleteMatch(int id)
+        public bool AddMatch(Match match)
         {
-            var matches = GetAllMatches();
-            var matchToRemove = matches.Find(m => m.Id == id);
-            if (matchToRemove != null)
+            using (SqlConnection conn = new SqlConnection(DbConnection))
             {
-                matches.Remove(matchToRemove);
-                SaveAllMatches(matches);
+                string query = "INSERT INTO Matches (HomeTeamId, AwayTeamId, HomeGoals, AwayGoals) " +
+                               "VALUES (@HomeTeamId, @AwayTeamId, @HomeGoals, @AwayGoals)";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@HomeTeamId", match.HomeTeamId);
+                cmd.Parameters.AddWithValue("@AwayTeamId", match.AwayTeamId);
+                cmd.Parameters.AddWithValue("@HomeGoals", match.HomeGoals);
+                cmd.Parameters.AddWithValue("@AwayGoals", match.AwayGoals);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
             }
         }
+
+        public bool UpdateMatch(Match match)
+        {
+            using (SqlConnection conn = new SqlConnection(DbConnection))
+            {
+                string query = "UPDATE Matches SET HomeTeamId = @HomeTeamId, AwayTeamId = @AwayTeamId, " +
+                               "HomeGoals = @HomeGoals, AwayGoals = @AwayGoals WHERE Id = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", match.Id);
+                cmd.Parameters.AddWithValue("@HomeTeamId", match.HomeTeamId);
+                cmd.Parameters.AddWithValue("@AwayTeamId", match.AwayTeamId);
+                cmd.Parameters.AddWithValue("@HomeGoals", match.HomeGoals);
+                cmd.Parameters.AddWithValue("@AwayGoals", match.AwayGoals);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+        }
+
+        public bool DeleteMatch(int id)
+        {
+            using (SqlConnection conn = new SqlConnection(DbConnection))
+            {
+                string query = "DELETE FROM Matches WHERE Id = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", id);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+        }
+
         public List<Match> GetAllMatches()
         {
             List<Match> matches = new List<Match>();
-            if (!File.Exists(filePath)) return matches;
-
-            using (StreamReader reader = new StreamReader(filePath))
+            using (SqlConnection conn = new SqlConnection(DbConnection))
             {
-                string line;
-                while ((line = reader.ReadLine()) != null)
+                string query = "SELECT Id, HomeTeamId, AwayTeamId, HomeGoals, AwayGoals FROM Matches";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                conn.Open();
+
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
                 {
-                    string[] parts = line.Split(',');
-                    if (parts.Length == 5)
+                    matches.Add(new Match
                     {
-                        matches.Add(new Match
-                        {
-                            Id = int.Parse(parts[0]),
-                            HomeTeamId = int.Parse(parts[1]),
-                            AwayTeamId = int.Parse(parts[2]),
-                            HomeGoals = int.Parse(parts[3]),
-                            AwayGoals = int.Parse(parts[4])
-                        });
-                    }
+                        Id = Convert.ToInt32(reader["Id"]),
+                        HomeTeamId = Convert.ToInt32(reader["HomeTeamId"]),
+                        AwayTeamId = Convert.ToInt32(reader["AwayTeamId"]),
+                        HomeGoals = Convert.ToInt32(reader["HomeGoals"]),
+                        AwayGoals = Convert.ToInt32(reader["AwayGoals"])
+                    });
                 }
+                reader.Close();
             }
             return matches;
-        }
-
-        public void SaveAllMatches(List<Match> matches)
-        {
-            using (StreamWriter writer = new StreamWriter(filePath, false))
-            {
-                foreach (var match in matches)
-                {
-                    writer.WriteLine($"{match.Id},{match.HomeTeamId},{match.AwayTeamId},{match.HomeGoals},{match.AwayGoals}");
-                }
-            }
-        }
-
-        public void AddMatch(Match match)
-        {
-            var matches = GetAllMatches();
-            match.Id = matches.Count > 0 ? matches[matches.Count - 1].Id + 1 : 1;
-            matches.Add(match);
-            SaveAllMatches(matches);
         }
     }
 }

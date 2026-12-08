@@ -1,7 +1,8 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using LaLigaApp.DAL;
 using LaLigaApp.Models;
-using System.Collections.Generic;
+using LaLigaSystem.Common;
 
 namespace LaLigaApp.Logic
 {
@@ -20,53 +21,63 @@ namespace LaLigaApp.Logic
             var players = _playerRepo.GetAllPlayers();
             if (!players.Exists(p => p.Id == id))
             {
-                Console.WriteLine("Player not found.");
-                return;
+                throw new LeagueException("Player not found.");
             }
             _playerRepo.DeletePlayer(id);
-            Console.WriteLine("Player deleted successfully.");
         }
+
         public Player SearchPlayer(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return null;
 
-            return _playerRepo.GetPlayerByName(name);
+            return _playerRepo.GetPlayerByName(name.Trim());
         }
 
         public List<Player> SearchPlayerByLetters(string letters)
         {
             var players = _playerRepo.GetAllPlayers();
-
             return players.FindAll(p =>
-            p.Name.IndexOf(letters,
-            StringComparison.OrdinalIgnoreCase) >= 0);
+                p.Name.IndexOf(letters ?? string.Empty, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         public void AddPlayer(string name, string position, int teamId)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                Console.WriteLine("Player name cannot be empty.");
-                return;
+                throw new LeagueException("Player name cannot be empty.");
+            }
+            if (string.IsNullOrWhiteSpace(position))
+            {
+                throw new LeagueException("Player position cannot be empty.");
             }
 
             var teams = _teamRepo.GetAllTeams();
             if (!teams.Exists(t => t.Id == teamId))
             {
-                Console.WriteLine("Error: Team ID does not exist.");
-                return;
+                throw new LeagueException("Selected Team ID does not exist.");
             }
 
             Player newPlayer = new Player
             {
-                Name = name,
-                Position = position,
+                Name = name.Trim(),
+                Position = position.Trim(),
                 TeamId = teamId
             };
 
             _playerRepo.AddPlayer(newPlayer);
-            Console.WriteLine("Player registered successfully.");
+        }
+
+        public void UpdatePlayer(Player player)
+        {
+            if (player == null || string.IsNullOrWhiteSpace(player.Name))
+            {
+                throw new LeagueException("Player name cannot be empty.");
+            }
+            if (!_playerRepo.UpdatePlayer(player))
+            {
+                throw new LeagueException("Player not found for update.");
+            }
         }
     }
 }

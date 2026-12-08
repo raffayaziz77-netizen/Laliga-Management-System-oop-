@@ -1,14 +1,9 @@
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\bin\Debug\ConsoleApp1.exe.config
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\bin\Debug\ConsoleApp1.exe
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\bin\Debug\ConsoleApp1.pdb
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\obj\Debug\LaligaSystem.csproj.AssemblyReference.cache
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\obj\Debug\LaligaSystem.csproj.CoreCompileInputs.cache
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\obj\Debug\ConsoleApp1.exe
-C:\Users\Dell\Downloads\oop\ConsoleApp1\ConsoleApp1\obj\Debug\ConsoleApp1.pdb
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\bin\Debug\ConsoleApp1.exe.config
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\bin\Debug\ConsoleApp1.exe
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\bin\Debug\ConsoleApp1.pdb
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\obj\Debug\LaligaSystem.csproj.AssemblyReference.cache
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\obj\Debug\LaligaSystem.csproj.CoreCompileInputs.cache
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\obj\Debug\ConsoleApp1.exe
-C:\Users\Dell\Downloads\OOP_project\Laliga_System\ConsoleApp1\obj\Debug\ConsoleApp1.pdb
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaligaSystem.csproj.AssemblyReference.cache
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaligaSystem.csproj.CoreCompileInputs.cache
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\bin\Debug\LaligaManagementDesktop.exe.config
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\bin\Debug\LaligaManagementDesktop.exe
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\bin\Debug\LaligaManagementDesktop.pdb
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaLigaApp.UI.MainForm.resources
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaligaSystem.csproj.GenerateResource.cache
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaligaManagementDesktop.exe
+C:\Users\Dell\Downloads\New folder\Laliga-Management-System-DB-Desktop\Laliga-Management-System-oop--main\Laliga_System\ConsoleApp1\obj\Debug\LaligaManagementDesktop.pdb

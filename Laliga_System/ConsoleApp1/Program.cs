@@ -1,13 +1,17 @@
-﻿using LaLigaApp.UI;
+using System;
+using System.Windows.Forms;
+using LaLigaApp.UI;
 
 namespace LaLigaApp
 {
-    class Program
+    internal static class Program
     {
-        static void Main(string[] args)
+        [STAThread]
+        static void Main()
         {
-            Main_Menu menu = new Main_Menu();
-            menu.Start();
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new MainForm());
         }
     }
 }

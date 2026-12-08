@@ -1,78 +1,111 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Data.SqlClient;
 using LaLigaApp.Models;
+using LaLigaSystem.Common;
 
 namespace LaLigaApp.DAL
 {
     public class Player_Repo
     {
-        private readonly string filePath = "players.txt";
+        private readonly string DbConnection = Constants.DbConnection;
 
-        public void DeletePlayer(int id)
+        public bool AddPlayer(Player player)
         {
-            var players = GetAllPlayers();
-            var playerToRemove = players.Find(p => p.Id == id);
-            if (playerToRemove != null)
+            using (SqlConnection conn = new SqlConnection(DbConnection))
             {
-                players.Remove(playerToRemove);
-                SaveAllPlayers(players);
+                string query = "INSERT INTO Players (Name, Position, TeamId) VALUES (@Name, @Position, @TeamId)";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Name", player.Name);
+                cmd.Parameters.AddWithValue("@Position", player.Position);
+                cmd.Parameters.AddWithValue("@TeamId", player.TeamId);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
             }
         }
+
+        public bool UpdatePlayer(Player player)
+        {
+            using (SqlConnection conn = new SqlConnection(DbConnection))
+            {
+                string query = "UPDATE Players SET Name = @Name, Position = @Position, TeamId = @TeamId WHERE Id = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", player.Id);
+                cmd.Parameters.AddWithValue("@Name", player.Name);
+                cmd.Parameters.AddWithValue("@Position", player.Position);
+                cmd.Parameters.AddWithValue("@TeamId", player.TeamId);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+        }
+
+        public bool DeletePlayer(int id)
+        {
+            using (SqlConnection conn = new SqlConnection(DbConnection))
+            {
+                string query = "DELETE FROM Players WHERE Id = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", id);
+
+                conn.Open();
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0;
+            }
+        }
+
         public List<Player> GetAllPlayers()
         {
             List<Player> players = new List<Player>();
-            if (!File.Exists(filePath)) return players;
-
-            using (StreamReader reader = new StreamReader(filePath))
+            using (SqlConnection conn = new SqlConnection(DbConnection))
             {
-                string line;
-                while ((line = reader.ReadLine()) != null)
+                string query = "SELECT Id, Name, Position, TeamId FROM Players";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                conn.Open();
+
+                SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
                 {
-                    string[] parts = line.Split(',');
-                    if (parts.Length == 4)
+                    players.Add(new Player
                     {
-                        players.Add(new Player
-                        {
-                            Id = int.Parse(parts[0]),
-                            Name = parts[1],
-                            Position = parts[2],
-                            TeamId = int.Parse(parts[3])
-                        });
-                    }
+                        Id = Convert.ToInt32(reader["Id"]),
+                        Name = reader["Name"].ToString(),
+                        Position = reader["Position"].ToString(),
+                        TeamId = Convert.ToInt32(reader["TeamId"])
+                    });
                 }
+                reader.Close();
             }
             return players;
         }
 
-        public void SaveAllPlayers(List<Player> players)
-        {
-            using (StreamWriter writer = new StreamWriter(filePath, false))
-            {
-                foreach (var player in players)
-                {
-                    writer.WriteLine($"{player.Id},{player.Name},{player.Position},{player.TeamId}");
-                }
-            }
-        }
-
-        public void AddPlayer(Player player)
-        {
-            var players = GetAllPlayers();
-            player.Id = players.Count > 0 ? players[players.Count - 1].Id + 1 : 1;
-            players.Add(player);
-            SaveAllPlayers(players);
-        }
-
         public Player GetPlayerByName(string name)
         {
-            var players = GetAllPlayers();
+            Player player = null;
+            using (SqlConnection conn = new SqlConnection(DbConnection))
+            {
+                string query = "SELECT Id, Name, Position, TeamId FROM Players WHERE Name = @Name";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Name", name);
+                conn.Open();
 
-            return players.Find(p =>
-                p.Name.Equals(name,
-                StringComparison.OrdinalIgnoreCase));
+                SqlDataReader reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    player = new Player
+                    {
+                        Id = Convert.ToInt32(reader["Id"]),
+                        Name = reader["Name"].ToString(),
+                        Position = reader["Position"].ToString(),
+                        TeamId = Convert.ToInt32(reader["TeamId"])
+                    };
+                }
+                reader.Close();
+            }
+            return player;
         }
-
-
     }
 }

@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using LaLigaApp.DAL;
 using LaLigaApp.Models;
+using LaLigaSystem.Common;
 
 namespace LaLigaApp.Logic
 {
@@ -19,24 +20,37 @@ namespace LaLigaApp.Logic
             var teams = _teamRepo.GetAllTeams();
             if (!teams.Exists(t => t.Id == id))
             {
-                Console.WriteLine("Team not found.");
-                return;
+                throw new LeagueException("Team not found.");
             }
             _teamRepo.DeleteTeam(id);
-            Console.WriteLine("Team deleted successfully.");
         }
 
         public void CreateTeam(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                Console.WriteLine("Team name cannot be empty.");
-                return;
+                throw new LeagueException("Team name cannot be empty.");
             }
 
-            Team newTeam = new Team { Name = name, Points = 0 };
+            if (_teamRepo.GetTeamByName(name.Trim()) != null)
+            {
+                throw new LeagueException("A team with this name already exists.");
+            }
+
+            Team newTeam = new Team { Name = name.Trim(), Points = 0 };
             _teamRepo.AddTeam(newTeam);
-            Console.WriteLine("Team added successfully!");
+        }
+
+        public void UpdateTeam(Team team)
+        {
+            if (team == null || string.IsNullOrWhiteSpace(team.Name))
+            {
+                throw new LeagueException("Team name cannot be empty.");
+            }
+            if (!_teamRepo.UpdateTeam(team))
+            {
+                throw new LeagueException("Team not found for update.");
+            }
         }
 
         public List<Team> GetStandings()
@@ -45,27 +59,26 @@ namespace LaLigaApp.Logic
             teams.Sort((t1, t2) => t2.Points.CompareTo(t1.Points));
             return teams;
         }
+
         public Team SearchTeam(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return null;
 
-            return _teamRepo.GetTeamByName(name);
+            return _teamRepo.GetTeamByName(name.Trim());
         }
+
         public List<Team> SearchTeamByLetters(string letters)
         {
-            var Teams = _teamRepo.GetAllTeams();
-
-            return Teams.FindAll(p =>
-            p.Name.IndexOf(letters,
-            StringComparison.OrdinalIgnoreCase) >= 0);
+            var teams = _teamRepo.GetAllTeams();
+            return teams.FindAll(p =>
+                p.Name.IndexOf(letters ?? string.Empty, StringComparison.OrdinalIgnoreCase) >= 0);
         }
-        public List<Team> SearchByPoints(int n1,int n2)
-        {
-            var Teams = _teamRepo.GetAllTeams();
 
-            return Teams.FindAll(t =>
-            t.Points > n1 && t.Points < n2);
+        public List<Team> SearchByPoints(int n1, int n2)
+        {
+            var teams = _teamRepo.GetAllTeams();
+            return teams.FindAll(t => t.Points > n1 && t.Points < n2);
         }
     }
 }
